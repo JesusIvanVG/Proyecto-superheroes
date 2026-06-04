@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Base de Datos de Héroes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root {
+      --bg-color: #0b0c10;
+      --surface: #1f2833;
+      --accent: #45a29e;
+      --accent-hover: #66fcf1;
+      --text-main: #c5c6c7;
+      --text-title: #ffffff;
+      --danger: #ff4757;
+      --danger-hover: #ff6b81;
+      --edit: #ffa502;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+    
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Roboto', sans-serif;
+    }
+    
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      overflow-x: hidden;
+      overflow-y: auto;
+      background-image: radial-gradient(circle at 50% 50%, rgba(31, 40, 51, 0.4) 0%, transparent 80%);
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.5rem 3rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      z-index: 10;
+      position: relative;
+    }
+
+    header h1 {
+      font-family: 'Anton', sans-serif;
+      font-size: 2rem;
+      letter-spacing: 2px;
+      color: var(--text-title);
+      text-transform: uppercase;
+    }
+
+    .btn {
+      background-color: var(--accent); color: #0b0c10; border: none; padding: 0.75rem 1.5rem;
+      font-weight: 700; font-size: 0.9rem; letter-spacing: 1px; cursor: pointer; text-transform: uppercase;
+      transition: all 0.3s ease; position: relative; overflow: hidden;
+    }
+    .btn::before {
+      content: ''; position: absolute; top: 0; left: -100%; width: 50%; height: 100%;
+      background: rgba(255, 255, 255, 0.2); transform: skewX(-20deg); transition: all 0.5s ease;
+    }
+    .btn:hover::before { left: 150%; }
+    .btn:hover { background-color: var(--accent-hover); box-shadow: 0 0 15px rgba(102, 252, 241, 0.4); }
+
+    .btn.danger { background-color: transparent; color: var(--danger); border: 1px solid var(--danger); }
+    .btn.danger:hover { background-color: var(--danger); color: white; box-shadow: 0 0 15px rgba(255, 71, 87, 0.4); }
+
+    .btn.edit { background-color: transparent; color: var(--edit); border: 1px solid var(--edit); }
+    .btn.edit:hover { background-color: var(--edit); color: black; box-shadow: 0 0 15px rgba(255, 165, 2, 0.4); }
+
+    /* Layout horizontal */
+    .showcase {
+      flex: 1; display: flex; padding: 0 3rem; position: relative; align-items: center; margin-bottom: 2rem; gap: 4rem;
+    }
+
+    .info-panel {
+      flex: 1; display: flex; flex-direction: column; justify-content: center; max-width: 600px;
+      opacity: 0; transform: translateX(-30px); transition: all 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .info-panel.visible { opacity: 1; transform: translateX(0); }
+
+    .info-panel h2 {
+      font-family: 'Anton', sans-serif; font-size: 5rem; line-height: 1; color: var(--text-title);
+      margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 2px; text-shadow: 2px 2px 10px rgba(0,0,0,0.8);
+    }
+
+    .power-tagline {
+      font-size: 1.5rem; color: var(--accent-hover); margin-bottom: 2rem; font-style: italic; border-left: 4px solid var(--accent); padding-left: 1rem;
+    }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; margin-bottom: 2rem; }
+
+    .stat-box {
+      background: rgba(31, 40, 51, 0.5); border: 1px solid rgba(102, 252, 241, 0.1); padding: 1rem 1.5rem; position: relative; overflow: hidden;
+    }
+    .stat-box::after {
+      content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 2px;
+      background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform 0.3s ease;
+    }
+    .stat-box:hover::after { transform: scaleX(1); }
+
+    .stat-box span { display: block; font-size: 0.75rem; text-transform: uppercase; color: #94a3b8; letter-spacing: 1px; margin-bottom: 0.25rem; }
+    .stat-box strong { font-size: 1.2rem; color: var(--text-title); font-weight: 500; }
+
+    .action-buttons {
+      display: flex; gap: 1rem; margin-top: 1rem;
+    }
+
+    /* Imagen grande a la derecha */
+    .image-panel {
+      flex: 1; min-height: 40vh; display: flex; justify-content: center; align-items: center; position: relative;
+    }
+    .image-panel img {
+      max-height: 65vh; max-width: 100%; object-fit: contain; filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.8));
+      opacity: 0; transform: scale(0.9) translateX(30px); transition: all 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .image-panel.visible img { opacity: 1; transform: scale(1) translateX(0); }
+
+    /* Carrusel */
+    .carousel-container {
+      width: 100%; padding: 2rem 3rem; background: linear-gradient(0deg, rgba(11, 12, 16, 1) 0%, rgba(11, 12, 16, 0) 100%); position: relative; z-index: 20;
+    }
+    .carousel-container h3 { font-size: 0.9rem; text-transform: uppercase; color: var(--accent); letter-spacing: 2px; margin-bottom: 1rem; }
+
+    .carousel {
+      display: flex; gap: 1.5rem; overflow-x: auto; padding-bottom: 1rem; scroll-behavior: smooth;
+      -ms-overflow-style: none; scrollbar-width: none;
+    }
+    .carousel::-webkit-scrollbar { display: none; }
+
+    .carousel-card {
+      min-width: 200px; height: 120px; position: relative; background-color: var(--surface);
+      border: 2px solid transparent; cursor: pointer; overflow: hidden; transition: all 0.3s ease; filter: grayscale(80%) opacity(0.7);
+    }
+    .carousel-card.active, .carousel-card:hover { filter: grayscale(0%) opacity(1); border-color: var(--accent-hover); transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.5); }
+    .carousel-card img { width: 100%; height: 100%; object-fit: cover; opacity: 0.5; transition: opacity 0.3s; }
+    .carousel-card.active img, .carousel-card:hover img { opacity: 0.8; }
+    .carousel-card p {
+      position: absolute; bottom: 0; left: 0; width: 100%; padding: 0.5rem;
+      background: linear-gradient(0deg, rgba(0,0,0,0.9), transparent); color: var(--text-title); font-weight: 700; text-transform: uppercase; font-size: 0.9rem; text-align: center; letter-spacing: 1px;
+    }
+
+    /* Modal Form */
+    .modal {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.8);
+      display: none; justify-content: center; align-items: center; z-index: 100; backdrop-filter: blur(5px);
+    }
+    .modal.active { display: flex; }
+
+    .modal-content {
+      background: var(--surface); width: 90%; max-width: 600px; padding: 3rem;
+      border: 1px solid rgba(255,255,255,0.1); box-shadow: var(--shadow); position: relative;
+      animation: slidedown 0.3s ease-out forwards;
+    }
+    @keyframes slidedown { from { transform: translateY(-50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+    .modal-content h2 { font-family: 'Anton', sans-serif; font-size: 2rem; margin-bottom: 2rem; letter-spacing: 1px; color: var(--text-title); text-transform: uppercase; }
+    .close-btn { position: absolute; top: 1rem; right: 1.5rem; background: none; border: none; font-size: 2rem; color: #94a3b8; cursor: pointer; transition: color 0.2s; }
+    .close-btn:hover { color: white; }
+
+    .form-group { margin-bottom: 1.5rem; }
+    .form-group label { display: block; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.5rem; color: #94a3b8;}
+    .form-control { width: 100%; padding: 0.8rem 1rem; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); color: white; font-size: 1rem; transition: border-color 0.3s; }
+    .form-control:focus { outline: none; border-color: var(--accent); }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+    .loading-state { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: var(--accent); font-family: 'Anton', sans-serif; font-size: 2rem; letter-spacing: 3px; }
+    .empty-state { width: 100%; text-align: center; color: #94a3b8; font-size: 1.2rem; padding: 3rem; }
+
+    @media (max-width: 900px) {
+      .showcase { flex-direction: column; gap: 2rem; padding: 0 1.5rem; justify-content: flex-start; margin-top: 2rem; }
+      .image-panel { height: 40vh; }
+      .info-panel h2 { font-size: 3rem; }
+      .carousel-container { padding: 1rem 1.5rem; }
+      .info-panel, .image-panel { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Gestor de heroes</h1>
+    <button class="btn" onclick="openModal()">Registrar heroe</button>
+  </header>
+
+  <div id="loading" class="loading-state">CARGANDO BASE DE DATOS...</div>
+
+  <main class="showcase" id="showcase" style="display: none;">
+    <div class="info-panel" id="info-panel">
+      <!-- Inyectado por JS -->
+    </div>
+    <div class="image-panel" id="image-panel">
+      <!-- Inyectado por JS -->
+    </div>
+  </main>
+
+  <footer class="carousel-container" id="carousel-container" style="display: none;">
+    <h3>Archivos Disponibles</h3>
+    <div class="carousel" id="carousel">
+      <!-- Tarjetas Inyectadas por JS -->
+    </div>
+  </footer>
+
+  <!-- Modal Formulario (Crear/Editar) -->
+  <div class="modal" id="heroModal" onclick="if(event.target === this) this.classList.remove('active')">
+    <div class="modal-content">
+      <button class="close-btn" onclick="document.getElementById('heroModal').classList.remove('active')">&times;</button>
+      <h2 id="modal-title">Registrar heroe</h2>
+      <form id="heroForm" onsubmit="submitHero(event)">
+        <input type="hidden" id="v-id">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Nombre *</label>
+            <input type="text" id="v-nombre" class="form-control" required autocomplete="off">
+          </div>
+          <div class="form-group">
+            <label>Habilidad Dominante *</label>
+            <input type="text" id="v-poder" class="form-control" required autocomplete="off">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Puntos Fuertes</label>
+            <input type="text" id="v-fortaleza" class="form-control" autocomplete="off">
+          </div>
+          <div class="form-group">
+            <label>Resistencia</label>
+            <input type="text" id="v-resistencia" class="form-control" autocomplete="off">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Vulnerabilidad</label>
+          <input type="text" id="v-debilidad" class="form-control" autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label>URL de Imagen o Archivo Local *</label>
+          <input type="text" id="v-imagen" class="form-control" required placeholder="Ej. superman.png" autocomplete="off">
+        </div>
+        <button type="submit" class="btn" style="width: 100%; margin-top: 1rem;" id="btn-submit">Guardar en Base de Datos</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    let heroes = [];
+    let currentMode = 'create'; // 'create' o 'edit'
+    
+    document.addEventListener("DOMContentLoaded", fetchHeroes);
+
+    async function fetchHeroes(selectLast = false, selectId = null) {
+      try {
+        const res = await fetch('/api/superheroes');
+        heroes = await res.json();
+        
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('showcase').style.display = 'flex';
+        document.getElementById('carousel-container').style.display = 'block';
+        
+        renderCarousel();
+
+        if (heroes.length > 0) {
+          if (selectId) {
+            selectHero(selectId);
+          } else if (selectLast) {
+            selectHero(heroes[heroes.length - 1].id);
+          } else {
+            selectHero(heroes[0].id);
+          }
+        }
+      } catch (err) {
+        document.getElementById('loading').innerText = 'ERROR DE CONEXIÓN CON LA BD';
+      }
+    }
+
+    function renderCarousel() {
+      const carousel = document.getElementById('carousel');
+      carousel.innerHTML = '';
+      
+      if(heroes.length === 0) {
+        carousel.innerHTML = '<div class="empty-state">No hay archivos registrados en el sistema.</div>';
+        document.getElementById('info-panel').innerHTML = '';
+        document.getElementById('image-panel').innerHTML = '';
+        return;
+      }
+
+      heroes.forEach(h => {
+        const imgUrl = h.imagen_url.startsWith('http') ? h.imagen_url : `/images/${h.imagen_url}`;
+        const div = document.createElement('div');
+        div.className = 'carousel-card';
+        div.dataset.id = h.id;
+        div.onclick = () => selectHero(h.id);
+        
+        div.innerHTML = `
+          <img src="${imgUrl}" onerror="this.src='https://via.placeholder.com/300?text=NO+IMAGE'">
+          <p>${h.nombre}</p>
+        `;
+        carousel.appendChild(div);
+      });
+    }
+
+    function selectHero(id) {
+      document.querySelectorAll('.carousel-card').forEach(el => {
+        if(parseInt(el.dataset.id) === id) { el.classList.add('active'); el.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' }); }
+        else el.classList.remove('active');
+      });
+
+      const h = heroes.find(x => x.id === id);
+      if(!h) return;
+
+      const imgUrl = h.imagen_url.startsWith('http') ? h.imagen_url : `/images/${h.imagen_url}`;
+      const infoPanel = document.getElementById('info-panel');
+      const imagePanel = document.getElementById('image-panel');
+
+      infoPanel.classList.remove('visible');
+      imagePanel.classList.remove('visible');
+
+      setTimeout(() => {
+        infoPanel.innerHTML = `
+          <h2>${h.nombre}</h2>
+          <p class="power-tagline">" ${h.poder} "</p>
+          <div class="stats-grid">
+            <div class="stat-box"><span>Fortaleza Principal</span><strong>${h.fortaleza || 'Desconocida'}</strong></div>
+            <div class="stat-box"><span>Nivel de Resistencia</span><strong>${h.resistencia || 'N/A'}</strong></div>
+            <div class="stat-box" style="grid-column: 1 / -1; border-color: rgba(255, 107, 107, 0.3);">
+              <span style="color: #ff6b6b;">Factores de Vulnerabilidad</span>
+              <strong style="color: #ffcccc;">${h.debilidad || 'Ninguna registrada'}</strong>
+            </div>
+          </div>
+          <div class="action-buttons">
+            <button class="btn edit" onclick="editarHeroe(${h.id})">Editar</button>
+            <button class="btn danger" onclick="eliminarHeroe(${h.id})">Eliminar</button>
+          </div>
+        `;
+        imagePanel.innerHTML = `<img src="${imgUrl}" onerror="this.src='https://via.placeholder.com/600x800?text=ARCHIVO+CORRUPTO'">`;
+        void infoPanel.offsetWidth; 
+        infoPanel.classList.add('visible'); imagePanel.classList.add('visible');
+      }, 300);
+    }
+
+    function openModal(heroId = null) {
+      const modal = document.getElementById('heroModal');
+      const form = document.getElementById('heroForm');
+      const title = document.getElementById('modal-title');
+      
+      form.reset();
+      
+      if (heroId) {
+        currentMode = 'edit';
+        title.innerText = 'Editar héroe';
+        const h = heroes.find(x => x.id === heroId);
+        document.getElementById('v-id').value = h.id;
+        document.getElementById('v-nombre').value = h.nombre;
+        document.getElementById('v-poder').value = h.poder;
+        document.getElementById('v-fortaleza').value = h.fortaleza || '';
+        document.getElementById('v-resistencia').value = h.resistencia || '';
+        document.getElementById('v-debilidad').value = h.debilidad || '';
+        document.getElementById('v-imagen').value = h.imagen_url;
+      } else {
+        currentMode = 'create';
+        title.innerText = 'Registrar heroe';
+        document.getElementById('v-id').value = '';
+      }
+      
+      modal.classList.add('active');
+    }
+
+    function editarHeroe(id) { openModal(id); }
+
+    async function eliminarHeroe(id) {
+      if(confirm('¿Seguro que deseas eliminar este archivo permanentemente?')) {
+        try {
+          const res = await fetch('/api/superheroes/' + id, { method: 'DELETE' });
+          if(!res.ok) throw new Error('Error al eliminar');
+          await fetchHeroes();
+        } catch(err) {
+          alert(err.message);
+        }
+      }
+    }
+
+    async function submitHero(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btn-submit');
+      const id = document.getElementById('v-id').value;
+      
+      btn.innerText = 'PROCESANDO...';
+      btn.disabled = true;
+
+      const heroData = {
+        nombre: document.getElementById('v-nombre').value,
+        poder: document.getElementById('v-poder').value,
+        fortaleza: document.getElementById('v-fortaleza').value,
+        resistencia: document.getElementById('v-resistencia').value,
+        debilidad: document.getElementById('v-debilidad').value,
+        imagen_url: document.getElementById('v-imagen').value
+      };
+
+      try {
+        let res;
+        if (currentMode === 'create') {
+          res = await fetch('/api/superheroes', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(heroData)
+          });
+        } else {
+          res = await fetch('/api/superheroes/' + id, {
+            method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(heroData)
+          });
+        }
+        
+        if(!res.ok) throw new Error('Parámetros inválidos');
+
+        document.getElementById('heroModal').classList.remove('active');
+        document.getElementById('heroForm').reset();
+        
+        if (currentMode === 'create') {
+          await fetchHeroes(true, null); // select last
+        } else {
+          await fetchHeroes(false, parseInt(id)); // respect selection
+        }
+      } catch (err) {
+        alert("ERROR DEL SISTEMA: " + err.message);
+      } finally {
+        btn.innerText = 'Guardar en Base de Datos';
+        btn.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>
