@@ -1,0 +1,23 @@
+@import '../catalog/catalog.component.scss';
+
+.empty-favs {
+  text-align: center;
+  padding: 60px 20px;
+  
+  .icon {
+    font-size: 4rem;
+    display: block;
+    margin-bottom: 20px;
+  }
+  
+  h3 {
+    font-size: 1.5rem;
+    color: var(--text-main);
+    margin-bottom: 10px;
+  }
+  
+  p {
+    color: var(--text-muted);
+    margin-bottom: 25px;
+  }
+}

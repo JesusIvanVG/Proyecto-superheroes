@@ -1,0 +1,68 @@
+<div class="cart-container">
+  <div class="cart-header">
+    <h2>🛒 Tu Escuadrón de Misión</h2>
+    <p>Revisa los héroes contratados y procede al pago.</p>
+  </div>
+
+  @if (!authService.isLoggedIn()) {
+    <div class="empty-cart auth-warning">
+      <span class="icon">🔒</span>
+      <h3>Acceso Restringido</h3>
+      <p>Debes iniciar sesión para ver tu carrito y contratar superhéroes.</p>
+      <button class="btn-primary" routerLink="/login">Iniciar Sesión Ahora</button>
+    </div>
+  } @else if (cartService.cartItems().length === 0) {
+    <div class="empty-cart">
+      <span class="icon">🕸️</span>
+      <h3>Tu escuadrón está vacío</h3>
+      <p>Aún no has contratado a ningún superhéroe para tu misión.</p>
+      <button class="btn-primary" routerLink="/catalog">Ir al Catálogo</button>
+    </div>
+  } @else {
+    <div class="cart-layout">
+      <!-- Lista de Héroes -->
+      <div class="cart-items">
+        @for (item of cartService.cartItems(); track item.hero.id) {
+          <div class="cart-item">
+            <div class="item-img">
+              <img [src]="item.hero.imagen_url ? (item.hero.imagen_url.startsWith('http') ? item.hero.imagen_url : 'assets/images/' + (item.hero.imagen_url.startsWith('/') ? item.hero.imagen_url.substring(1) : item.hero.imagen_url)) : 'assets/images/Placeholder.png'" [alt]="item.hero.nombre">
+            </div>
+            <div class="item-details">
+              <h4>{{ item.hero.nombre }}</h4>
+              <p class="power">{{ item.hero.poder }}</p>
+              <p class="price-per-hour">{{ cartService.formatPrice(item.hero.precio || 100) }}</p>
+            </div>
+            <div class="item-actions">
+              <div class="hours-selector">
+                <label>Horas:</label>
+                <input type="number" min="1" [(ngModel)]="item.hours" (ngModelChange)="updateCart()">
+              </div>
+              <button class="btn-remove" (click)="removeItem(item.hero.id!)">🗑️ Eliminar</button>
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Resumen de Checkout -->
+      <div class="checkout-summary">
+        <h3>Resumen del Contrato</h3>
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <span>{{ cartService.formatPrice(cartService.subtotal()) }}</span>
+        </div>
+        <div class="summary-row">
+          <span>Impuestos (IVA 10%)</span>
+          <span>{{ cartService.formatPrice(cartService.subtotal() * 0.10) }}</span>
+        </div>
+        <div class="summary-row total">
+          <span>Total a Pagar</span>
+          <span>{{ cartService.formatPrice(cartService.subtotal() * 1.10) }}</span>
+        </div>
+
+        <button class="btn-checkout" (click)="checkout()">
+          💳 Confirmar y Pagar
+        </button>
+      </div>
+    </div>
+  }
+</div>

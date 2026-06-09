@@ -1,0 +1,207 @@
+.catalog-header {
+  text-align: center;
+  margin-bottom: 3rem;
+  
+  h2 {
+    font-size: 2rem;
+    color: var(--text-main);
+    margin-bottom: 0.5rem;
+    font-weight: 700;
+  }
+
+  p {
+    color: var(--text-muted);
+    font-size: 1.05rem;
+    margin: 0;
+  }
+
+  .search-and-currency {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    margin-top: 20px;
+
+    .search-bar {
+      display: flex;
+      align-items: center;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 8px 16px;
+      width: 100%;
+      max-width: 400px;
+
+      .search-icon {
+        margin-right: 10px;
+        color: var(--text-muted);
+      }
+
+      input {
+        background: transparent;
+        border: none;
+        color: var(--text-main);
+        width: 100%;
+        outline: none;
+        font-family: inherit;
+        &::placeholder {
+          color: var(--text-muted);
+        }
+      }
+    }
+
+    .btn-currency {
+      background: var(--bg-tertiary);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      padding: 8px 16px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s;
+      white-space: nowrap;
+
+      &:hover {
+        background: var(--border-color);
+      }
+    }
+  }
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 24px;
+  padding: 10px;
+}
+
+.hero-card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: all 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+
+  &:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent-color);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+
+    .card-image img {
+      transform: scale(1.05);
+    }
+  }
+
+  .card-image {
+    position: relative;
+    height: 220px;
+    width: 100%;
+    overflow: hidden;
+    background-color: var(--bg-tertiary);
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s ease;
+    }
+
+    .overlay {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 2;
+
+      .btn-fav {
+        background-color: rgba(13, 17, 23, 0.7);
+        backdrop-filter: blur(4px);
+        color: var(--text-muted);
+        border: 1px solid var(--border-color);
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        font-size: 1rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+
+        &:hover {
+          background-color: var(--bg-secondary);
+          color: var(--danger-color);
+          border-color: var(--danger-color);
+        }
+
+        &.is-fav {
+          color: var(--danger-color);
+          border-color: var(--danger-color);
+          background-color: rgba(248, 81, 73, 0.1);
+        }
+      }
+    }
+  }
+
+  .card-content {
+    padding: 16px;
+    flex-grow: 1;
+
+    h3 {
+      margin: 0 0 8px 0;
+      color: var(--text-main);
+      font-size: 1.2rem;
+      font-weight: 600;
+    }
+
+    .power-tag {
+      display: inline-block;
+      color: var(--accent-color);
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin: 0 0 15px 0;
+    }
+
+    .ecommerce-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--border-color);
+      padding-top: 12px;
+
+      .price {
+        font-weight: 700;
+        color: var(--success-color);
+        font-size: 1rem;
+      }
+
+      .btn-hire {
+        background: var(--success-color);
+        color: white;
+        border: none;
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s;
+
+        &:hover {
+          background: #238636;
+        }
+      }
+    }
+  }
+}
+
+.loader, .empty-msg {
+  text-align: center;
+  padding: 60px;
+  font-size: 1.1rem;
+  color: var(--text-muted);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  margin-top: 20px;
+}

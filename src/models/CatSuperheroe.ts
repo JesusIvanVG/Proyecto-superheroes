@@ -8,6 +8,8 @@ export class CatSuperheroe extends Model {
   resistencia!: string;
   debilidad!: string;
   imagen_url!: string;
+  precio?: number; // New column for e-commerce
+  created_at!: string;
 
   static get tableName() {
     return 'catsuperheroe';

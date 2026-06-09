@@ -1,0 +1,43 @@
+<div class="fav-header">
+    <h2>❤️ Mis Héroes Favoritos</h2>
+    <p>La selección élite para tus misiones.</p>
+  </div>
+
+  @if (!authService.isLoggedIn()) {
+    <div class="empty-favs auth-warning">
+      <span class="icon">🔒</span>
+      <h3>Acceso Restringido</h3>
+      <p>Debes iniciar sesión para ver y gestionar tu lista de superhéroes favoritos.</p>
+      <button class="btn-primary" routerLink="/login">Iniciar Sesión Ahora</button>
+    </div>
+  } @else if (loading) {
+    <div class="loader">Cargando tus favoritos...</div>
+  } @else if (favorites.length > 0) {
+<div class="hero-grid">
+@for (heroe of favorites; track heroe.id) {
+<div class="hero-card">
+<div class="card-image">
+<img [src]="heroe.imagen_url ? (heroe.imagen_url.startsWith('http') ? heroe.imagen_url : 'assets/images/' + (heroe.imagen_url.startsWith('/') ? heroe.imagen_url.substring(1) : heroe.imagen_url)) : 'assets/images/Placeholder.png'" [alt]="heroe.nombre">
+<div class="overlay">
+<button
+(click)="removeFromFavorites(heroe)"
+class="btn-fav is-fav">
+❤️
+</button>
+</div>
+</div>
+<div class="card-content">
+<h3>{{ heroe.nombre }}</h3>
+<p class="power-tag">{{ heroe.poder }}</p>
+
+<div class="ecommerce-actions">
+  <span class="price">{{ cartService.formatPrice(heroe.precio || 100) }}</span>
+  <button class="btn-hire" (click)="hireHero(heroe, $event)">🛒 Contratar</button>
+</div>
+</div>
+</div>
+}
+</div>
+} @else {
+<div class="empty-msg">Aún no has guardado ningún héroe.</div>
+}

@@ -1,0 +1,2 @@
+Coloca aquí todas las imágenes de los superhéroes (Ej: Superman.png, Batman.png, etc).
+De esta forma, al correr el servidor podrás acceder a ellas en: http://localhost:3000/images/Superman.png

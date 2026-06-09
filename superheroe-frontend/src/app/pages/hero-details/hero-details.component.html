@@ -1,0 +1,88 @@
+<div class="details-container" *ngIf="hero">
+  
+  <div class="header-actions">
+    <button class="btn-back" routerLink="/catalog">← Volver al Catálogo</button>
+    <div class="admin-actions" *ngIf="authService.isLoggedIn() && authService.devMode()">
+      <button class="btn-edit" (click)="toggleEdit()">
+        {{ isEditing ? 'Cancelar Edición' : 'Editar Héroe' }}
+      </button>
+      <button class="btn-delete" (click)="deleteHero()">Eliminar</button>
+    </div>
+  </div>
+
+  <div class="content-wrapper" *ngIf="!isEditing">
+    <div class="image-section">
+      <img [src]="fullImagePath" [alt]="hero.nombre">
+    </div>
+    
+    <div class="info-section">
+      <h2>{{ hero.nombre }}</h2>
+      <div class="power-badge">{{ hero.poder }}</div>
+      
+      <div class="stats-grid">
+        <div class="stat-card">
+          <h4>Fortaleza</h4>
+          <p>{{ hero.fortaleza }}</p>
+        </div>
+        <div class="stat-card">
+          <h4>Resistencia</h4>
+          <p>{{ hero.resistencia }}</p>
+        </div>
+        <div class="stat-card">
+          <h4>Debilidad</h4>
+          <p>{{ hero.debilidad }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="edit-wrapper" *ngIf="isEditing">
+    <h3>Editando Expediente: {{ hero.nombre }}</h3>
+    <form (ngSubmit)="saveEdit()" #editForm="ngForm" class="edit-form">
+      <div class="form-group">
+        <label>Nombre</label>
+        <input type="text" [(ngModel)]="editData.nombre" name="nombre" required>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Superpoder</label>
+          <input type="text" [(ngModel)]="editData.poder" name="poder" required>
+        </div>
+        <div class="form-group">
+          <label>Fortaleza</label>
+          <input type="text" [(ngModel)]="editData.fortaleza" name="fortaleza" required>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Resistencia</label>
+          <input type="text" [(ngModel)]="editData.resistencia" name="resistencia" required>
+        </div>
+        <div class="form-group">
+          <label>Debilidad</label>
+          <input type="text" [(ngModel)]="editData.debilidad" name="debilidad" required>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>URL de la Imagen</label>
+          <input type="text" [(ngModel)]="editData.imagen_url" name="imagen_url" placeholder="https://ejemplo.com/imagen.jpg" required>
+        </div>
+        <div class="form-group">
+          <label>Precio por Hora (Misión) $ MXN</label>
+          <input type="number" [(ngModel)]="editData.precio" name="precio" placeholder="Ej. 1500" required>
+        </div>
+      </div>
+
+      <button type="submit" [disabled]="!editForm.valid" class="btn-save">
+        Guardar Cambios
+      </button>
+    </form>
+  </div>
+
+</div>
+
+<div class="loader" *ngIf="loading">Cargando expediente clasificado...</div>

@@ -1,0 +1,185 @@
+.details-container {
+  max-width: 900px;
+  margin: 40px auto;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 30px;
+
+  .header-actions {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 30px;
+
+    button {
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-back {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+      &:hover {
+        background: var(--bg-tertiary);
+        color: var(--text-main);
+      }
+    }
+
+    .admin-actions {
+      display: flex;
+      gap: 12px;
+
+      .btn-edit {
+        background: transparent;
+        color: #d29922;
+        border: 1px solid rgba(210, 153, 34, 0.4);
+        &:hover {
+          background: rgba(210, 153, 34, 0.1);
+          border-color: #d29922;
+        }
+      }
+
+      .btn-delete {
+        background: transparent;
+        color: var(--danger-color);
+        border: 1px solid rgba(248, 81, 73, 0.4);
+        &:hover {
+          background: rgba(248, 81, 73, 0.1);
+          border-color: var(--danger-color);
+        }
+      }
+    }
+  }
+
+  .content-wrapper {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 40px;
+    align-items: start;
+
+    .image-section {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      overflow: hidden;
+      height: 350px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+    }
+
+    .info-section {
+      h2 {
+        font-size: 2.5rem;
+        color: var(--text-main);
+        margin: 0 0 15px 0;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+      }
+
+      .power-badge {
+        display: inline-block;
+        background: rgba(88, 166, 255, 0.1);
+        color: var(--accent-color);
+        border: 1px solid rgba(88, 166, 255, 0.4);
+        padding: 6px 16px;
+        border-radius: 20px;
+        font-weight: 500;
+        font-size: 0.9rem;
+        margin-bottom: 30px;
+      }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+
+        .stat-card {
+          background: var(--bg-tertiary);
+          border: 1px solid var(--border-color);
+          padding: 16px;
+          border-radius: 8px;
+
+          h4 { margin: 0 0 8px 0; color: var(--text-muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; }
+          p { margin: 0; font-weight: 500; color: var(--text-main); font-size: 1rem; }
+        }
+      }
+    }
+  }
+
+  .edit-wrapper {
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    padding: 30px;
+    border-radius: 12px;
+
+    h3 { margin: 0 0 20px 0; color: var(--text-main); font-size: 1.5rem; }
+
+    .edit-form {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+
+      .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+      }
+
+      .form-group {
+        display: flex;
+        flex-direction: column;
+        label { font-size: 0.9rem; font-weight: 500; margin-bottom: 8px; color: var(--text-main); }
+        input {
+          padding: 10px 12px;
+          background: var(--bg-secondary);
+          color: var(--text-main);
+          border: 1px solid var(--border-color);
+          border-radius: 6px;
+          font-family: inherit;
+          &:focus { border-color: var(--accent-color); outline: none; box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.3); }
+        }
+      }
+
+      .btn-save {
+        background: var(--success-color);
+        color: white;
+        padding: 12px;
+        border: none;
+        border-radius: 6px;
+        font-weight: 600;
+        cursor: pointer;
+        margin-top: 10px;
+        transition: background 0.2s;
+        &:hover { background: #238636; }
+        &:disabled { background: var(--bg-tertiary); color: var(--text-muted); border: 1px solid var(--border-color); cursor: not-allowed; }
+      }
+    }
+  }
+}
+
+.loader {
+  text-align: center;
+  padding: 50px;
+  font-size: 1.1rem;
+  color: var(--text-muted);
+}
+
+@media (max-width: 768px) {
+  .details-container {
+    .content-wrapper {
+      grid-template-columns: 1fr;
+    }
+  }
+}

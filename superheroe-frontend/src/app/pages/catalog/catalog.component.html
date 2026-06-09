@@ -1,0 +1,44 @@
+<div class="catalog-header">
+  <h2>Catálogo de Superhéroes</h2>
+  <p>Explora la liga de defensores de la justicia.</p>
+
+  <div class="search-and-currency">
+    <div class="search-bar">
+      <span class="search-icon">🔍</span>
+      <input type="text" [(ngModel)]="searchQuery" placeholder="Buscar superhéroe por nombre...">
+    </div>
+  </div>
+</div>
+
+@if (loading) {
+<div class="loader">Cargando héroes...</div>
+} @else if (heroes.length > 0) {
+<div class="hero-grid">
+@for (heroe of filteredHeroes; track heroe.id) {
+<div class="hero-card" [routerLink]="['/hero', heroe.id]" style="cursor: pointer;">
+<div class="card-image">
+<img [src]="heroe.imagen_url ? (heroe.imagen_url.startsWith('http') ? heroe.imagen_url : 'assets/images/' + (heroe.imagen_url.startsWith('/') ? heroe.imagen_url.substring(1) : heroe.imagen_url)) : 'assets/images/Placeholder.png'" [alt]="heroe.nombre">
+<div class="overlay">
+<button
+(click)="addToFavorites(heroe); $event.stopPropagation()"
+[class.is-fav]="heroe.esFavorito"
+class="btn-fav">
+{{ heroe.esFavorito ? '❤️' : '🤍' }}
+</button>
+</div>
+</div>
+<div class="card-content">
+<h3>{{ heroe.nombre }}</h3>
+<p class="power-tag">{{ heroe.poder }}</p>
+
+<div class="ecommerce-actions">
+  <span class="price">{{ cartService.formatPrice(heroe.precio || 100) }}</span>
+  <button class="btn-hire" (click)="hireHero(heroe, $event)">🛒 Contratar</button>
+</div>
+</div>
+</div>
+}
+</div>
+} @else {
+<div class="empty-msg">No se encontraron superhéroes.</div>
+}

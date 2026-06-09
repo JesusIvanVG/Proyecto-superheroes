@@ -31,7 +31,7 @@ export const getHeroeById = async (req: Request, res: Response): Promise<void> =
 // Crear un nuevo superheroe
 export const createHero = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { nombre, poder, fortaleza, resistencia, debilidad, imagen_url } = req.body;
+    const { nombre, poder, fortaleza, resistencia, debilidad, imagen_url, precio } = req.body;
     
     // Validación
     if (!nombre || !poder || !imagen_url) {
@@ -40,7 +40,7 @@ export const createHero = async (req: Request, res: Response): Promise<void> => 
     }
 
     const newHero = await CatSuperheroe.query().insert({
-      nombre, poder, fortaleza, resistencia, debilidad, imagen_url
+      nombre, poder, fortaleza, resistencia, debilidad, imagen_url, precio
     });
     
     res.status(201).json(newHero);
@@ -58,10 +58,10 @@ export const createHero = async (req: Request, res: Response): Promise<void> => 
 export const updateHero = async (req: Request, res: Response): Promise<void> => {
   try {
     const { id } = req.params;
-    const { nombre, poder, fortaleza, resistencia, debilidad, imagen_url } = req.body;
+    const { nombre, poder, fortaleza, resistencia, debilidad, imagen_url, precio } = req.body;
     
     const updatedHero = await CatSuperheroe.query().patchAndFetchById(id as string, {
-      nombre, poder, fortaleza, resistencia, debilidad, imagen_url
+      nombre, poder, fortaleza, resistencia, debilidad, imagen_url, precio
     });
     
     if (!updatedHero) {

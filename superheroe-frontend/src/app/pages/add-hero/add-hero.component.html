@@ -1,0 +1,63 @@
+<div class="add-hero-container">
+<div class="form-header">
+<h3>Registrar Héroe</h3>
+</div>
+
+<div class="main-layout">
+<div class="preview-section">
+<div class="preview-card">
+<div class="image-container">
+<img [src]="fullImagePath" alt="Vista previa">
+</div>
+<div class="preview-info">
+<h4>{{ heroData.nombre || 'Nombre del Héroe' }}</h4>
+<span>{{ heroData.poder || 'Superpoder' }}</span>
+</div>
+</div>
+</div>
+
+<form (ngSubmit)="onSubmit()" #heroForm="ngForm" class="hero-form">
+<div class="form-group">
+<label>Nombre</label>
+<input type="text" [(ngModel)]="heroData.nombre" name="nombre" required>
+</div>
+
+<div class="form-row">
+<div class="form-group">
+<label>Superpoder</label>
+<input type="text" [(ngModel)]="heroData.poder" name="poder" required>
+</div>
+<div class="form-group">
+<label>Fortaleza</label>
+<input type="text" [(ngModel)]="heroData.fortaleza" name="fortaleza" required>
+</div>
+</div>
+
+<div class="form-row">
+<div class="form-group">
+<label>Resistencia</label>
+<input type="text" [(ngModel)]="heroData.resistencia" name="resistencia" required>
+</div>
+<div class="form-group">
+<label>Debilidad</label>
+<input type="text" [(ngModel)]="heroData.debilidad" name="debilidad" required>
+</div>
+</div>
+
+<div class="form-group">
+<label>Precio por Hora (Misión) $ MXN</label>
+<input type="number" [(ngModel)]="heroData.precio" name="precio" placeholder="Ej. 1500" required>
+</div>
+
+<div class="form-group">
+<label>URL de la Imagen</label>
+<input type="text" [(ngModel)]="heroData.imagen_url" name="imagen_url" placeholder="https://ejemplo.com/deadpool.jpg" required>
+<small>Ingresa un enlace directo a una imagen en internet.</small>
+</div>
+
+<button type="submit" [disabled]="!heroForm.valid" class="btn-submit">
+Guardar Héroe
+</button>
+</form>
+</div>
+</div>
